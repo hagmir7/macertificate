@@ -1,0 +1,1 @@
+{"title":{"limit":33,"minimum":7},"subtitle":{"limit":55,"minimum":5},"recipient":{"limit":28,"minimum":9},"message":{"limit":100,"minimum":5},"issuer":{"limit":30,"minimum":5},"date":{"limit":20,"minimum":5}}

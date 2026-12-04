@@ -1,0 +1,65 @@
+[
+  {
+    "id": "sans",
+    "label": "DejaVu Sans",
+    "family": "DejaVu Sans",
+    "pdf": "studiosans",
+    "regular": "DejaVuSans.ttf",
+    "bold": "DejaVuSans-Bold.ttf",
+    "locales": [
+      "en",
+      "fr",
+      "ar"
+    ]
+  },
+  {
+    "id": "serif",
+    "label": "DejaVu Serif",
+    "family": "DejaVu Serif",
+    "pdf": "studioserif",
+    "regular": "DejaVuSerif.ttf",
+    "bold": "DejaVuSerif-Bold.ttf",
+    "locales": [
+      "en",
+      "fr"
+    ]
+  },
+  {
+    "id": "lateef",
+    "label": "Lateef · لطيف",
+    "family": "Studio Lateef",
+    "pdf": "studiolateef",
+    "regular": "Lateef-Regular.ttf",
+    "bold": "Lateef-Regular.ttf",
+    "locales": [
+      "en",
+      "fr",
+      "ar"
+    ]
+  },
+  {
+    "id": "tajawal",
+    "label": "Tajawal · تجوال",
+    "family": "Studio Tajawal",
+    "pdf": "studiotajawal",
+    "regular": "Tajawal-Regular.ttf",
+    "bold": "Tajawal-Bold.ttf",
+    "locales": [
+      "en",
+      "fr",
+      "ar"
+    ]
+  },
+  {
+    "id": "lato",
+    "label": "Lato",
+    "family": "Studio Lato",
+    "pdf": "studiolato",
+    "regular": "Lato-Regular.ttf",
+    "bold": "Lato-Bold.ttf",
+    "locales": [
+      "en",
+      "fr"
+    ]
+  }
+]

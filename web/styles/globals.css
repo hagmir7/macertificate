@@ -1,0 +1,77 @@
+@import "tailwindcss";
+
+@theme {
+  --color-brand-500: #356753;
+  --color-ink: #263f35;
+  --color-muted: #727c73;
+  --color-line: #e4e7df;
+  --color-paper: #fafbf7;
+  --breakpoint-md: 47.5rem;
+  --breakpoint-lg: 65.625rem;
+  --breakpoint-xl: 87.5rem;
+  --animate-page-enter: page-enter 240ms ease-out both;
+  @keyframes page-enter {
+    from {
+      opacity: 0;
+      transform: translateY(8px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+}
+
+@theme inline {
+  --font-sans: var(--font-interface);
+}
+
+:root {
+  --font-interface: var(--font-manrope, sans-serif);
+}
+
+html[lang="ar"] {
+  --font-interface: "Readex Pro Variable", sans-serif;
+}
+
+@layer base {
+  html {
+    @apply scroll-smooth;
+  }
+  html[lang="ar"] body {
+    font-family: "Readex Pro Variable", sans-serif !important;
+  }
+  button {
+    @apply cursor-pointer;
+  }
+  :is(button, a, input, select, textarea) {
+    @apply touch-manipulation [-webkit-tap-highlight-color:transparent] focus-visible:outline-[3px] focus-visible:outline-offset-4 focus-visible:outline-[#7ca18a];
+  }
+}
+
+/* Physical page dimensions and print isolation cannot use screen breakpoints.
+   The editor supplies the selected paper size and orientation at runtime. */
+@page {
+  size: auto;
+  margin: 0;
+}
+@media print {
+  body > * {
+    visibility: hidden;
+  }
+  .preview-scaled,
+  .preview-scaled * {
+    visibility: visible;
+  }
+  .preview-scaled {
+    position: fixed !important;
+    inset: 0 auto auto 0 !important;
+    transform: scale(0.99) !important;
+  }
+  .document {
+    width: 297mm !important;
+    height: 210mm !important;
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+}
