@@ -2,9 +2,10 @@ import type { MetadataRoute } from "next";
 import { locales } from "@/lib/catalog";
 import { getTemplates } from "@/lib/api";
 import { localePath } from "@/lib/paths";
+import { alternateUrls, requestSite } from "@/lib/seo";
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const activeTemplates = await getTemplates();
-  const base = process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000";
+  const { origin: base } = await requestSite();
   const routes = [
     "",
     "/certificates",
@@ -15,16 +16,13 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     "/privacy",
     "/terms",
     "/cookies",
-    "/cookie-settings",
     ...new Set(activeTemplates.map((t) => `/${t.category}/${t.tool}`)),
   ];
   return locales.flatMap((l) =>
     routes.map((r) => ({
       url: `${base}${localePath(l, r)}`,
       alternates: {
-        languages: Object.fromEntries(
-          locales.map((x) => [x, `${base}${localePath(x, r)}`]),
-        ),
+        languages: alternateUrls(base, r),
       },
     })),
   );

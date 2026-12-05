@@ -27,7 +27,7 @@ const text = {
     download: "Save message",
     unavailable:
       "Direct email contact is not available yet. You can prepare and save your message below.",
-    note: "Saving creates a text file on your device. It does not send a message to Substudio.",
+    note: "Saving creates a text file on your device. It does not send a message to macertificate.com.",
   },
   fr: {
     essential: "Préférence essentielle",
@@ -46,7 +46,7 @@ const text = {
     download: "Enregistrer le message",
     unavailable:
       "Le contact direct par email n’est pas encore disponible. Vous pouvez préparer et enregistrer votre message ci-dessous.",
-    note: "L’enregistrement crée un fichier texte sur votre appareil. Aucun message n’est envoyé à Substudio.",
+    note: "L’enregistrement crée un fichier texte sur votre appareil. Aucun message n’est envoyé à macertificate.com.",
   },
   ar: {
     essential: "تفضيل الخصوصية الضروري",
@@ -64,7 +64,7 @@ const text = {
     download: "حفظ الرسالة",
     unavailable:
       "الاتصال المباشر بالبريد غير متاح بعد. يمكنك تحضير رسالتك وحفظها أدناه.",
-    note: "ينشئ الحفظ ملفًا نصيًا على جهازك ولا يرسل رسالة إلى Substudio.",
+    note: "ينشئ الحفظ ملفًا نصيًا على جهازك ولا يرسل رسالة إلى macertificate.com.",
   },
 };
 export function CookieSettings({ locale }: { locale: Locale }) {
@@ -154,7 +154,7 @@ export function ContactPanel({ locale }: { locale: Locale }) {
     );
     const a = document.createElement("a");
     a.href = url;
-    a.download = "substudio-message.txt";
+    a.download = "macertificate-message.txt";
     a.click();
     setTimeout(() => URL.revokeObjectURL(url), 10000);
   }

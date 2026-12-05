@@ -10,6 +10,7 @@ import {
 } from "@/lib/fonts";
 import { useState, useRef, useEffect } from "react";
 import Link from "next/link";
+import localFont from "next/font/local";
 import {
   Search,
   SlidersHorizontal,
@@ -27,6 +28,7 @@ import {
   RotateCcw,
 } from "lucide-react";
 import { copy, defaults, templates, type Locale } from "@/lib/catalog";
+import { categoryCopy } from "@/lib/seo-content";
 import type { Template } from "@/lib/template-schema";
 import Document from "./Document";
 import {
@@ -42,18 +44,37 @@ import {
   fieldTextarea,
   fieldHint,
 } from "./ui";
+const heroFont = localFont({
+  src: [
+    {
+      path: "../public/fonts/DMSerifDisplay-Regular.ttf",
+      weight: "400",
+      style: "normal",
+    },
+    {
+      path: "../public/fonts/DMSerifDisplay-Italic.ttf",
+      weight: "400",
+      style: "italic",
+    },
+  ],
+  display: "swap",
+  preload: false,
+  fallback: ["Georgia", "serif"],
+});
 export const Header = SiteHeader;
 export function Footer({ locale }: { locale: Locale }) {
   return (
     <footer className="border-t border-line bg-paper px-6 py-7 md:px-[max(48px,calc((100vw-1224px)/2))] md:py-[35px]">
       <div className="flex flex-col items-start justify-between gap-3 md:flex-row md:items-center md:gap-6 [&_p]:text-muted">
         <Link href={localePath(locale, ``)} className={wordmark}>
-          substudio<span className="-ms-2 text-[#c68f4b]">.</span>
+          <span dir="ltr">
+            macertificate<span className="text-[#c68f4b]">.com</span>
+          </span>
         </Link>
         <p>{copy[locale].trust}</p>
       </div>
       <div className="mt-[25px] flex flex-col items-start justify-between gap-3 border-t border-line pt-[23px] text-[#85907f] md:flex-row md:items-center md:gap-6 [&>div]:flex [&>div]:flex-wrap [&>div]:gap-4 md:[&>div]:gap-[22px] [&_button]:border-0 [&_button]:bg-transparent [&_button]:p-0 [&_button]:text-inherit">
-        <span>© {new Date().getFullYear()} Substudio</span>
+        <span>© {new Date().getFullYear()} macertificate.com</span>
         <div>
           {["about", "contact", "privacy", "terms", "cookies"].map((p) => (
             <Link key={p} href={localePath(locale, `/${p}`)}>
@@ -141,11 +162,15 @@ export function Gallery({
   category,
   tool,
   items = templates,
+  children,
+  breadcrumbs,
 }: {
   locale: Locale;
   category?: string;
   tool?: string;
   items?: Template[];
+  children?: React.ReactNode;
+  breadcrumbs?: React.ReactNode;
 }) {
   const d = copy[locale];
   const [active, setActive] = useState(category || "all");
@@ -167,13 +192,26 @@ export function Gallery({
     <>
       <Header locale={locale} />
       <main>
+        {breadcrumbs && (
+          <div className="mx-auto max-w-[1224px] px-6 pt-4 md:px-8">
+            {breadcrumbs}
+          </div>
+        )}
         <section className="mx-auto grid min-h-[550px] max-w-[1320px] grid-cols-1 items-center gap-[10px] overflow-hidden px-6 py-10 md:grid-cols-[1fr_1.05fr] md:gap-0 md:px-[30px] md:pt-[76px] md:pb-20 lg:gap-9 lg:px-12">
           <div className="rtl:leading-[1.8] [&>h1]:mt-[25px] [&>h1]:mb-[22px] [&>h1]:text-[49px] [&>h1]:leading-[1.12] [&>h1]:font-normal [&>h1]:tracking-[-1.8px] md:[&>h1]:text-[48px] lg:[&>h1]:text-[clamp(42px,4.5vw,65px)] lg:[&>h1]:tracking-[-2.4px] [&>h1]:rtl:text-[44px] [&>h1]:rtl:tracking-normal md:[&>h1]:rtl:text-[52px] [&_em]:font-normal [&_em]:text-[#6a8268] [&_em]:rtl:not-italic [&>p]:mb-7 [&>p]:max-w-[500px] [&>p]:leading-[1.8] [&>p]:text-muted md:[&>p]:max-w-[430px]">
             <div className={eyebrow}>
               <span /> {d.tag}
             </div>
-            <h1>
-              {category ? d[category as keyof typeof d] : d.hero}
+            <h1
+              className={
+                category
+                  ? "text-[32px]! leading-[1.2]! font-bold! tracking-[-0.025em]! md:text-[40px]! [&_em]:font-bold!"
+                  : locale !== "ar"
+                    ? `${heroFont.className} tracking-[-0.02em]! [text-wrap:balance]`
+                    : undefined
+              }
+            >
+              {category ? categoryCopy[locale][category].title : d.hero}
               <br />
               <em>
                 {category
@@ -185,7 +223,9 @@ export function Gallery({
                   : d.accent}
               </em>
             </h1>
-            <p>{d.intro}</p>
+            <p>
+              {category ? categoryCopy[locale][category].description : d.intro}
+            </p>
             <a className={primaryButton} href="#templates">
               {d.browse} <LayoutGrid size={17} />
             </a>
@@ -372,6 +412,8 @@ export function Gallery({
                 key={t.slug}
               >
                 <div
+                  role="img"
+                  aria-label={`${defaults(locale, t.tool).title} — ${t.name}`}
                   className={`thumbnail relative flex h-[145px] items-center justify-center overflow-hidden rounded-[7px] border border-[#e6e7de] min-[400px]:h-[175px] md:h-[195px] lg:h-[240px] xl:h-[260px] ${thumbnailBackgrounds[t.style] || thumbnailBackgrounds.classic}`}
                 >
                   <div className="relative h-[220px] w-[310px] shrink-0 origin-center scale-[0.48] overflow-hidden shadow-[0_3px_10px_#2e393817] transition-transform duration-250 [direction:ltr] group-hover:scale-50 min-[400px]:scale-[0.6] min-[400px]:group-hover:scale-[0.62] md:scale-[0.73] md:group-hover:scale-[0.77] lg:scale-[0.91] lg:group-hover:scale-[0.96] xl:scale-100 xl:group-hover:scale-[1.04] [&>[data-document]]:origin-top-left [&>[data-document]]:scale-[0.2763]">
@@ -432,6 +474,7 @@ export function Gallery({
             ))}
           </div>
         </section>
+        {children}
         <Faq locale={locale} />
       </main>
       <Footer locale={locale} />
@@ -471,11 +514,13 @@ export function Editor({
   items = templates,
   children,
   faqs,
+  breadcrumbs,
 }: {
   locale: Locale;
   template: Template;
   items?: Template[];
   children?: React.ReactNode;
+  breadcrumbs?: React.ReactNode;
   faqs?: { question: string; answer: string }[];
 }) {
   const d = copy[locale];
@@ -585,6 +630,7 @@ export function Editor({
     <>
       <Header locale={locale} />
       <main className="mx-auto max-w-[1320px] px-[18px] py-[25px] md:px-[25px] md:py-7 lg:px-12">
+        {breadcrumbs}
         <Link
           className="inline-flex items-center gap-2 text-muted"
           href={localePath(locale, `/${t.category}`)}

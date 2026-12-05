@@ -1,4 +1,6 @@
-import { localePath } from "@/lib/paths";
+import { Breadcrumbs, JsonLd, ToolDirectory } from "@/components/Seo";
+import { categories, categoryCopy } from "@/lib/seo-content";
+import { pageMetadata, pageSchema } from "@/lib/seo";
 import { getTemplates } from "@/lib/api";
 import { notFound } from "next/navigation";
 import { Gallery, Header, Footer, Consent } from "@/components/Studio";
@@ -13,19 +15,19 @@ export async function generateMetadata({
 }) {
   const { locale, category } = await params;
   if (!content[locale]) notFound();
-  return {
-    title: `${content[locale][category]?.title || category} — Substudio`,
-    description: content[locale][category]?.description,
-    alternates: {
-      canonical: localePath(locale, `/${category}`),
-      languages: Object.fromEntries(
-        (["ar", "fr", "en"] as const).map((l) => [
-          l,
-          localePath(l, `/${category}`),
-        ]),
-      ),
-    },
-  };
+  const page = categories.some((c) => c === category)
+    ? categoryCopy[locale][category]
+    : Object.hasOwn(content[locale], category)
+      ? content[locale][category]
+      : undefined;
+  if (!page) notFound();
+  return pageMetadata({
+    locale,
+    path: `/${category}`,
+    title: page.title,
+    description: page.description,
+    noindex: category === "cookie-settings",
+  });
 }
 export default async function Category({
   params,
@@ -33,22 +35,56 @@ export default async function Category({
   params: Promise<{ locale: Locale; category: string }>;
 }) {
   const { locale, category } = await params;
-  if (["certificates", "planners", "timetables"].includes(category))
+  if (!content[locale]) notFound();
+  if (["certificates", "planners", "timetables"].includes(category)) {
+    const items = await getTemplates();
+    const text = categoryCopy[locale][category];
     return (
-      <Gallery
-        items={await getTemplates()}
-        locale={locale}
-        category={category}
-      />
+      <>
+        <JsonLd
+          data={await pageSchema(
+            locale,
+            `/${category}`,
+            text.title,
+            text.description,
+            "CollectionPage",
+          )}
+        />
+        <Gallery
+          items={items}
+          locale={locale}
+          category={category}
+          breadcrumbs={<Breadcrumbs locale={locale} category={category} />}
+        >
+          <ToolDirectory items={items} locale={locale} category={category} />
+        </Gallery>
+      </>
     );
-  const page = content[locale][category];
+  }
+  const page = Object.hasOwn(content[locale], category)
+    ? content[locale][category]
+    : undefined;
   if (!page) notFound();
   return (
     <>
+      <JsonLd
+        data={await pageSchema(
+          locale,
+          `/${category}`,
+          page.title,
+          page.description,
+          category === "about"
+            ? "AboutPage"
+            : category === "contact"
+              ? "ContactPage"
+              : "WebPage",
+        )}
+      />
       <Header locale={locale} />
       <main className={prose}>
+        <Breadcrumbs locale={locale} category={category} title={page.title} />
         <div className="mb-6 text-base font-semibold tracking-[0.12em] text-brand-500">
-          SUBSTUDIO
+          macertificate.com
         </div>
         <h1>{page.title}</h1>
         <p className="mb-10 leading-relaxed">{page.description}</p>

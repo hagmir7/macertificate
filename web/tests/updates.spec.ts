@@ -3,13 +3,14 @@ import { readFile } from "node:fs/promises";
 
 test("English has clean root URLs, canonical metadata, and legacy redirects", async ({
   page,
+  baseURL,
 }) => {
   await page.goto("/");
   await expect(page).toHaveURL(/\/$/);
   await expect(page.locator("html")).toHaveAttribute("lang", "en");
   await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
     "href",
-    /^http:\/\/localhost:3000\/?$/,
+    new URL(baseURL!).origin,
   );
   const legacy = await page.request.get(
     "/en/certificates/appreciation?template=appreciation-modern",
@@ -27,7 +28,7 @@ test("English has clean root URLs, canonical metadata, and legacy redirects", as
     .evaluateAll((nodes) => nodes.map((node) => node.getAttribute("href")!));
   expect(links.some((link) => /^\/en(?:\/|$)/.test(link))).toBe(false);
   const sitemap = await page.request.get("/sitemap.xml");
-  expect(await sitemap.text()).not.toContain("http://localhost:3000/en");
+  expect(await sitemap.text()).not.toContain(`${new URL(baseURL!).origin}/en`);
 });
 
 test("navigation, transitions, and language switching preserve the page", async ({
@@ -36,13 +37,13 @@ test("navigation, transitions, and language switching preserve the page", async 
   await page.setViewportSize({ width: 1440, height: 1000 });
   await page.goto("/");
   await page
-    .getByRole("navigation")
+    .getByRole("navigation", { name: "Main navigation" })
     .getByRole("link", { name: "Planners", exact: true })
     .click();
   await expect(page).toHaveURL(/\/planners$/);
   await expect(
     page
-      .getByRole("navigation")
+      .getByRole("navigation", { name: "Main navigation" })
       .getByRole("link", { name: "Planners", exact: true }),
   ).toHaveAttribute("aria-current", "page");
   await expect(page.locator("[data-route-transition]")).toHaveCSS(

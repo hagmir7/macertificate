@@ -2,6 +2,8 @@ import { notFound } from "next/navigation";
 import { NextIntlClientProvider } from "next-intl";
 import localFont from "next/font/local";
 import RouteTransition from "@/components/RouteTransition";
+import { JsonLd } from "@/components/Seo";
+import { requestSite } from "@/lib/seo";
 import "../../styles/globals.css";
 import "../../styles/fonts.css";
 import "../../styles/document-fonts.css";
@@ -11,11 +13,10 @@ const manrope = localFont({
   variable: "--font-manrope",
   display: "swap",
 });
-export const metadata = {
-  metadataBase: new URL(
-    process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000",
-  ),
-};
+export async function generateMetadata() {
+  const { origin } = await requestSite();
+  return { metadataBase: new URL(origin) };
+}
 export default async function Layout({
   children,
   params,
@@ -25,6 +26,7 @@ export default async function Layout({
 }) {
   const { locale } = await params;
   if (!["en", "fr", "ar"].includes(locale)) notFound();
+  const { origin } = await requestSite();
   return (
     <html
       lang={locale}
@@ -32,6 +34,28 @@ export default async function Layout({
       className={locale === "ar" ? undefined : manrope.variable}
     >
       <body className="m-0 bg-white font-sans text-base leading-[normal] text-ink rtl:leading-[1.7]">
+        <JsonLd
+          data={{
+            "@context": "https://schema.org",
+            "@graph": [
+              {
+                "@type": "Organization",
+                "@id": `${origin}/#organization`,
+                name: "macertificate.com",
+                url: origin,
+                logo: `${origin}/icon.svg`,
+              },
+              {
+                "@type": "WebSite",
+                "@id": `${origin}/#website`,
+                name: "macertificate.com",
+                url: origin,
+                inLanguage: ["en", "fr", "ar"],
+                publisher: { "@id": `${origin}/#organization` },
+              },
+            ],
+          }}
+        />
         <NextIntlClientProvider locale={locale} messages={{}}>
           <RouteTransition>{children}</RouteTransition>
         </NextIntlClientProvider>

@@ -1,7 +1,9 @@
 import type { MetadataRoute } from "next";
-export default function robots(): MetadataRoute.Robots {
+import { requestSite } from "@/lib/seo";
+export default async function robots(): Promise<MetadataRoute.Robots> {
+  const { origin } = await requestSite();
   return {
     rules: { userAgent: "*", allow: "/" },
-    sitemap: `${process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000"}/sitemap.xml`,
+    sitemap: `${origin}/sitemap.xml`,
   };
 }

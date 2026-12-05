@@ -6,7 +6,7 @@ export type Locale = (typeof locales)[number];
 export const copy = {
   en: {
     tag: "A little recognition. A lasting impression.",
-    hero: "Make something",
+    hero: "Create free printables",
     accent: "worth keeping.",
     intro:
       "Thoughtfully designed certificates, planners, and timetables. Make them yours in minutes. Always free.",
@@ -66,8 +66,8 @@ export const copy = {
   },
   fr: {
     tag: "Un petit geste. Un souvenir précieux.",
-    hero: "Créez un souvenir",
-    accent: "qui compte.",
+    hero: "Créez des modèles",
+    accent: "à imprimer.",
     intro:
       "Certificats, plannings et emplois du temps soignés. Personnalisez-les en quelques minutes, gratuitement.",
     browse: "Découvrir les modèles",
@@ -125,8 +125,8 @@ export const copy = {
   },
   ar: {
     tag: "لفتة بسيطة، وأثر يبقى.",
-    hero: "اصنع شيئًا",
-    accent: "يستحق الاحتفاظ به.",
+    hero: "صمّم قوالب مجانية",
+    accent: "جاهزة للطباعة.",
     intro: "شهادات وجداول ومخططات بتصاميم أنيقة. أضف لمستك في دقائق، مجانًا.",
     browse: "تصفح القوالب",
     all: "جميع القوالب",
@@ -235,7 +235,7 @@ export function defaults(
       "Pour votre engagement, votre créativité et votre contribution précieuse.",
       "تقديرًا لجهودك المتميزة وعطائك وإبداعك المستمر.",
     ][i],
-    issuer: ["The Substudio Team", "L’équipe Substudio", "فريق سَب ستوديو"][i],
+    issuer: ["The macertificate.com Team", "L’équipe macertificate.com", "فريق macertificate.com"][i],
     date: "2026-12-03",
   };
 }

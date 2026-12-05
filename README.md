@@ -1,4 +1,4 @@
-# Substudio
+# macertificate.com
 
 A free Arabic / French / English printable studio. Next.js App Router + Tailwind CSS 4 frontend, Laravel 13 REST API, Filament 5 administration, and mPDF. PHP 8.3+ and Node 20.9+ are required. Dependency lockfiles pin installed versions.
 
@@ -71,6 +71,14 @@ npx playwright test
 The API suite exercises validation, invalid images, throttling, CORS, real cached PDF output, and all 27 designs in all three languages. Browser tests cover search, filtering, editing, PNG/PDF downloads, French grid entry, static pages, Arabic RTL, and mobile overflow. Screenshots are written to `artifacts/`.
 
 When the development servers are already running, use `npx playwright test --config playwright.live.config.ts` to test `http://localhost:3000` without starting duplicate servers. An isolated production build can use `NEXT_DIST_DIR=.next-qa` to avoid replacing the running development build.
+
+## Search metadata
+
+All public pages have localized titles, descriptions, Open Graph/Twitter previews and reciprocal `en`, `fr`, `ar` and `x-default` links. Canonicals preserve the current page URL and query string. The request host and protocol also determine sitemap, sharing-image and structured-data URLs; `NEXT_PUBLIC_SITE_URL` is a fallback. A hosting reverse proxy must supply accurate, sanitized `Host`/`X-Forwarded-Host` and `X-Forwarded-Proto` headers. English URLs remain unprefixed.
+
+The sitemap includes the 54 indexable language-specific routes and excludes Cookie settings, which uses `noindex, follow`. Invalid categories and tools return 404. Set `NEXT_PUBLIC_NOINDEX=true` before building a staging deployment to prevent indexing. Keep crawler access available so that directive can be read. Page, organization, website, breadcrumb, tool-list, application and FAQ structured data describe the visible content without invented ratings or contact details. Social images are generated locally at `/api/og` with bundled fonts. The SEO browser suite checks all 57 pages, URL alternates, navigation, sitemap, 404s and PNG responses.
+
+Run final SEO navigation checks against a production build. With the installed Next.js version, development mode retains the previous page’s head metadata after soft navigation; the production build replaces it correctly. Direct page responses are correct in both modes.
 
 ## cPanel deployment
 

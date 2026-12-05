@@ -34,7 +34,9 @@ test("gallery filters and editor exports", async ({ page }) => {
   await page.goto("/");
   await page.getByRole("button", { name: "Got it" }).click();
   await expect(
-    page.getByRole("heading", { name: "Make something worth keeping." }),
+    page.getByRole("heading", {
+      name: "Create free printables worth keeping.",
+    }),
   ).toBeVisible();
   await page.getByRole("button", { name: "Planners", exact: true }).click();
   await expect(page.locator(".template-card")).toHaveCount(2);
