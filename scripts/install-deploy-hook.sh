@@ -18,6 +18,10 @@ fi
 mkdir -p "$hook_directory"
 cp -- scripts/git-hooks/post-merge "$hook"
 chmod +x "$hook"
+git config --local pull.rebase false
+git config --local branch.main.rebase false
+git config --local pull.ff only
 printf 'Installed deployment after pulls into main. Pushes do not deploy.\nHook: %s\n' "$hook"
-printf 'Next: git -c pull.rebase=false pull --ff-only origin main\n'
+printf 'Configured this checkout for fast-forward pulls without rebase.\n'
+printf 'Next: git pull origin main\n'
 printf 'Deploy the current checkout once with: bash scripts/deploy-pull.sh\n'

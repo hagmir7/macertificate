@@ -114,10 +114,10 @@ The deployment scripts are adapted from [MaFolder's scripts](https://github.com/
 5. For later releases, pull on the production server:
 
    ```bash
-   git -c pull.rebase=false pull --ff-only origin main
+   git pull origin main
    ```
 
-The optional post-merge hook invokes deployment after a pull updates `main`. A GitHub push alone does not deploy, and an already-up-to-date pull does not run the hook. The wrapper never fetches, merges, resets, or discards production edits. It prevents overlapping deployments, skips a successfully deployed commit, and records failed attempts without marking them successful. To retry a failure or apply settings changes to the same commit, run `bash scripts/deploy-pull.sh --force`. Existing custom hooks are preserved; chain the deployment wrapper manually if needed.
+The optional post-merge hook invokes deployment after a pull updates `main`. The installer sets this checkout to use fast-forward pulls without rebase, so `git pull origin main` runs the hook even if your global Git settings prefer rebase. Run the installer once on the production server; Git does not activate cloned hooks automatically. A GitHub push alone does not deploy, and an already-up-to-date pull does not run the hook. The wrapper never fetches, merges, resets, or discards production edits. It prevents overlapping deployments, skips a successfully deployed commit, and records failed attempts without marking them successful. To retry a failure or apply settings changes to the same commit, run `bash scripts/deploy-pull.sh --force`. Existing custom hooks are preserved; chain the deployment wrapper manually if needed.
 
 Deployment installs locked dependencies, builds standalone Next.js output, copies fonts/public/static assets into the monorepo's `web/.next/standalone/web` directory, updates Laravel migrations/caches, requests a Passenger restart, and checks API and frontend HTTP health. Only successful runs update the last-deployed commit. This is an in-place deployment: a failure does not roll back the checkout, database migrations, or build files. Fix the reported error and retry. Back up the production database before schema updates.
 

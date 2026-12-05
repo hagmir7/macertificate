@@ -96,6 +96,20 @@ class DeploymentPullTest(unittest.TestCase):
         self.assertIn("already deployed", skipped.stdout)
         self.assertEqual(self.attempts(), 1)
 
+    def test_plain_pull_deploys_after_install_even_with_existing_rebase_preferences(self):
+        self.git("config", "pull.rebase", "true", cwd=self.production)
+        self.git("config", "branch.main.rebase", "true", cwd=self.production)
+        self.install_hook()
+        self.assertEqual(self.git("config", "--local", "pull.rebase", cwd=self.production), "false")
+        self.assertEqual(self.git("config", "--local", "branch.main.rebase", cwd=self.production), "false")
+        self.assertEqual(self.git("config", "--local", "pull.ff", cwd=self.production), "only")
+        expected = self.push_change()
+        result = self.run_in_production("git", "pull", "origin", "main")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(self.git("rev-parse", "HEAD", cwd=self.production), expected)
+        self.assertEqual((self.production / ".git/macertificate-last-deployed").read_text().strip(), expected)
+        self.assertEqual(self.attempts(), 1)
+
     def test_new_commit_deploys_automatically_only_when_the_server_pulls(self):
         self.install_hook()
         self.assertEqual(self.poll().returncode, 0)
