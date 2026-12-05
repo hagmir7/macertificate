@@ -204,11 +204,9 @@ export function Gallery({
             </div>
             <h1
               className={
-                category
-                  ? "text-[32px]! leading-[1.2]! font-bold! tracking-[-0.025em]! md:text-[40px]! [&_em]:font-bold!"
-                  : locale !== "ar"
-                    ? `${heroFont.className} tracking-[-0.02em]! [text-wrap:balance]`
-                    : undefined
+                !category && locale !== "ar"
+                  ? `${heroFont.className} tracking-[-0.02em]! [text-wrap:balance]`
+                  : undefined
               }
             >
               {category ? categoryCopy[locale][category].title : d.hero}
