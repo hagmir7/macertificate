@@ -104,6 +104,8 @@ The deployment scripts are adapted from [MaFolder's scripts](https://github.com/
 
    Configure the actual site/API URLs, PHP/Composer binaries, and cPanel Node activation path. `NEXT_PUBLIC_API_URL` must include `/api/v1`; `API_ORIGIN` must be the origin without that suffix. Set Laravel's `FRONTEND_URL` to the frontend origin. Settings live outside Git; `MACERTIFICATE_DEPLOY_CONFIG` can select a different file. Non-Passenger hosts can set `FRONTEND_RESTART_COMMAND` to their process-manager restart command.
 
+   Deployment keeps Node.js 22+ already on `PATH`. If it is unavailable, it looks for a compatible cPanel environment for this checkout and then installed EasyApache/CloudLinux runtimes. `NODE_ACTIVATE` explicitly selects an activation file; `NODE_BIN` explicitly selects a directory containing `node` and `npm` and takes precedence. The script prints the selected binary/version. If your shell shows Node.js 24 but deployment reports an older version, remove or correct a stale override in the deployment settings. cPanel's application runtime should also use Node.js 22 or 24.
+
 4. Deploy the current checkout, then optionally install the server-only hook:
 
    ```bash

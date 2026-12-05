@@ -28,6 +28,7 @@ esac
 ''',
             "flock": "exit 0\n",
             "php": '''if [[ "$1" == -r ]]; then
+  if [[ "$2" == *$'\\n'* ]]; then echo 'PHP wrapper received a newline in its code argument' >&2; exit 97; fi
   if [[ "$2" == *'hash('* ]]; then exec "$REAL_PHP" "$@"; fi
   exit 0
 fi
@@ -42,7 +43,15 @@ touch vendor/autoload.php
 if [[ "$*" == 'run build' && "${TEST_BUILD_FAIL:-0}" == 1 ]]; then exit 1; fi
 ''',
             "node": '''printf 'node %s\\n' "$*" >> "$DEPLOY_TEST_ROOT/calls"
-if [[ "$1" != -e && "${TEST_PACKAGE_FAIL:-0}" == 1 ]]; then exit 1; fi
+if [[ "$1" == --version ]]; then echo "${TEST_NODE_VERSION:-v24.13.1}"; exit 0; fi
+if [[ "$1" == -e ]]; then
+  version=${TEST_NODE_VERSION:-v24.13.1}
+  major=${version#v}
+  major=${major%%.*}
+  [[ "$major" -ge 22 ]]
+  exit
+fi
+[[ "${TEST_PACKAGE_FAIL:-0}" != 1 ]]
 ''',
             "curl": '''printf 'curl %s\\n' "$*" >> "$DEPLOY_TEST_ROOT/calls"
 [[ "${TEST_HEALTH_FAIL:-0}" != 1 ]]
@@ -55,7 +64,7 @@ if [[ "$1" != -e && "${TEST_PACKAGE_FAIL:-0}" == 1 ]]; then exit 1; fi
             file.chmod(0o755)
 
     def deploy(self, **overrides):
-        env = {**os.environ, "MACERTIFICATE_DEPLOY_CONFIG": (self.root / "deploy.env").as_posix(), "DEPLOY_TEST_ROOT": self.root.as_posix(), "REAL_PHP": Path(shutil.which("php")).as_posix(), "PHP_BINARY": "php", "COMPOSER_BINARY": "composer", "NODE_ACTIVATE": "", "FRONTEND_RESTART_COMMAND": "", "MACERTIFICATE_DEPLOY_LOCK_HELD": "", **overrides}
+        env = {**os.environ, "MACERTIFICATE_DEPLOY_CONFIG": (self.root / "deploy.env").as_posix(), "DEPLOY_TEST_ROOT": self.root.as_posix(), "REAL_PHP": Path(shutil.which("php")).as_posix(), "PHP_BINARY": "php", "COMPOSER_BINARY": "composer", "NODE_ACTIVATE": "", "NODE_BIN": "", "FRONTEND_RESTART_COMMAND": "", "MACERTIFICATE_DEPLOY_LOCK_HELD": "", **overrides}
         command = 'fixture_bin=$1; if command -v cygpath >/dev/null; then fixture_bin=$(cygpath -u "$fixture_bin"); fi; export PATH="$fixture_bin:$PATH"; bash scripts/deploy-production.sh'
         return subprocess.run([BASH, "--noprofile", "--norc", "-c", command, "fixture", (self.root / "bin").as_posix()], cwd=self.root, env=env, text=True, capture_output=True)
 
@@ -126,6 +135,41 @@ if [[ "$1" != -e && "${TEST_PACKAGE_FAIL:-0}" == 1 ]]; then exit 1; fi
         result = self.deploy()
         self.assertNotEqual(result.returncode, 0)
         self.assertIn("Configure api/.env", result.stderr)
+        self.assertNotIn("composer install", self.calls())
+
+    def test_current_node_24_is_not_downgraded_by_an_old_node_modules_environment(self):
+        legacy = self.root / "legacy"
+        (legacy / "lib/node_modules").mkdir(parents=True)
+        (legacy / "bin").mkdir()
+        (legacy / "bin/activate").write_bytes(b"export TEST_NODE_VERSION=v18.20.0\n")
+        try:
+            if os.name == "nt":
+                subprocess.run([shutil.which("node"), "-e", 'require("node:fs").symlinkSync(process.argv[1], process.argv[2], "junction")', str(legacy / "lib/node_modules"), str(self.root / "web/node_modules")], check=True, capture_output=True)
+            else:
+                (self.root / "web/node_modules").symlink_to(legacy / "lib/node_modules", target_is_directory=True)
+        except OSError as error:
+            self.skipTest(f"Directory symlinks are unavailable: {error}")
+        link_check = subprocess.run([BASH, "--noprofile", "--norc", "-c", '[[ -L "$1" ]]', "fixture", (self.root / "web/node_modules").as_posix()], capture_output=True)
+        self.assertEqual(link_check.returncode, 0, "The fixture must be recognized as a symlink by Bash")
+        result = self.deploy(TEST_NODE_VERSION="v24.13.1")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("Using Node.js v24.13.1", result.stdout)
+        self.assertIn("npm run build", self.calls())
+
+    def test_explicit_outdated_node_override_reports_the_actual_version_and_settings_file(self):
+        activation = self.root / "old-activate"
+        activation.write_bytes(b"export TEST_NODE_VERSION=v18.20.0\n")
+        result = self.deploy(NODE_ACTIVATE=activation.as_posix())
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("v18.20.0", result.stderr)
+        self.assertIn("NODE_ACTIVATE/NODE_BIN", result.stderr)
+        self.assertIn("deploy.env", result.stderr)
+        self.assertNotIn("composer install", self.calls())
+
+    def test_invalid_explicit_node_directory_stops_before_installation(self):
+        result = self.deploy(NODE_BIN=(self.root / "missing-bin").as_posix())
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("NODE_BIN must contain executable node and npm", result.stderr)
         self.assertNotIn("composer install", self.calls())
 
 

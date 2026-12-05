@@ -25,24 +25,54 @@ if [[ -f "$config_file" ]]; then
   source "$config_file"
   set +a
 fi
-if [[ -z "${NODE_ACTIVATE:-}" && -L web/node_modules ]]; then
-  modules=$(readlink -f web/node_modules)
-  activation="${modules%/lib/node_modules}/bin/activate"
-  if [[ "$modules" == */lib/node_modules && -f "$activation" ]]; then NODE_ACTIVATE=$activation; fi
+supported_node() {
+  "$1" -e 'if (Number(process.versions.node.split(".")[0]) < 22) process.exit(1);' >/dev/null 2>&1
+}
+# Explicit settings take precedence. Otherwise keep a compatible PATH runtime:
+# an old node_modules symlink must not downgrade a working Node.js 22/24 shell.
+if [[ -n "${NODE_BIN:-}" ]]; then
+  [[ -x "$NODE_BIN/node" && -x "$NODE_BIN/npm" ]] || { echo 'NODE_BIN must contain executable node and npm commands.' >&2; exit 1; }
+  export PATH="$NODE_BIN:$PATH"
+elif [[ -z "${NODE_ACTIVATE:-}" ]] && ! supported_node node; then
+  if [[ -L web/node_modules ]]; then
+    modules=$(readlink -f web/node_modules)
+    activation="${modules%/lib/node_modules}/bin/activate"
+    if [[ "$modules" == */lib/node_modules && -f "$activation" ]] && supported_node "${activation%/activate}/node"; then
+      NODE_ACTIVATE=$activation
+    fi
+  fi
+  if [[ -z "${NODE_ACTIVATE:-}" && "$app_root" == "$HOME/"* ]]; then
+    for version in 22 24; do
+      for relative in "${app_root#"$HOME/"}/web" "${app_root#"$HOME/"}"; do
+        candidate="$HOME/nodevenv/$relative/$version/bin/activate"
+        if [[ -f "$candidate" ]] && supported_node "${candidate%/activate}/node"; then NODE_ACTIVATE=$candidate; break 2; fi
+      done
+    done
+  fi
+  if [[ -z "${NODE_ACTIVATE:-}" ]]; then
+    for version in 22 24; do
+      for candidate in "/opt/cpanel/ea-nodejs$version/bin" "/opt/alt/alt-nodejs$version/root/usr/bin"; do
+        if [[ -x "$candidate/npm" ]] && supported_node "$candidate/node"; then
+          export PATH="$candidate:$PATH"
+          break 2
+        fi
+      done
+    done
+  fi
 fi
-if [[ -z "${NODE_ACTIVATE:-}" && "$app_root" == "$HOME/"* ]]; then
-  for version in 22 24; do
-    candidate="$HOME/nodevenv/${app_root#"$HOME/"}/web/$version/bin/activate"
-    if [[ -f "$candidate" ]]; then NODE_ACTIVATE=$candidate; break; fi
-  done
-fi
-if [[ -n "${NODE_ACTIVATE:-}" ]]; then
+if [[ -n "${NODE_ACTIVATE:-}" && -z "${NODE_BIN:-}" ]]; then
   [[ -f "$NODE_ACTIVATE" ]] || { echo 'The cPanel Node activation file does not exist.' >&2; exit 1; }
   set +u
   source "$NODE_ACTIVATE"
   set -u
 fi
 cd -- "$app_root"
+if ! supported_node node; then
+  printf 'Deployment selected Node.js %s at %s; version 22+ is required.\n' "$(node --version 2>/dev/null || printf unavailable)" "$(command -v node || printf unavailable)" >&2
+  printf 'Check NODE_ACTIVATE/NODE_BIN in %s, or activate the Node.js 22/24 environment shown by cPanel.\n' "$config_file" >&2
+  exit 1
+fi
+printf 'Using Node.js %s at %s\n' "$(node --version)" "$(command -v node)"
 
 PHP_BINARY=${PHP_BINARY:-php}
 COMPOSER_BINARY=${COMPOSER_BINARY:-composer}
@@ -57,14 +87,7 @@ for binary in "$PHP_BINARY" "$COMPOSER_BINARY" node npm curl; do
 done
 [[ -f api/.env ]] || { echo 'Configure api/.env on the server before deployment.' >&2; exit 1; }
 [[ -f shared/templates.json && -f shared/fonts.json && -d shared/fonts ]] || { echo 'Deploy the complete shared directory beside api and web.' >&2; exit 1; }
-"$PHP_BINARY" -r '
-  $required = ["mbstring", "gd", "intl", "pdo_mysql", "fileinfo", "zip"];
-  $missing = array_filter($required, fn ($extension) => !extension_loaded($extension));
-  if (PHP_VERSION_ID < 80300 || $missing) {
-    fwrite(STDERR, "PHP 8.3+ is required. Missing extensions: ".implode(", ", $missing)."\n"); exit(1);
-  }
-'
-node -e 'if (Number(process.versions.node.split(".")[0]) < 22) { console.error("Activate Node.js 22 or newer in cPanel."); process.exit(1); }'
+"$PHP_BINARY" -r '$required = ["mbstring", "gd", "intl", "pdo_mysql", "fileinfo", "zip"]; $missing = array_filter($required, fn ($extension) => !extension_loaded($extension)); if (PHP_VERSION_ID < 80300 || $missing) { fwrite(STDERR, "PHP 8.3+ is required. Missing extensions: ".implode(", ", $missing)."\n"); exit(1); }'
 
 cd -- "$app_root/api"
 mkdir -p storage/framework/cache/data storage/framework/sessions storage/framework/views storage/logs bootstrap/cache
