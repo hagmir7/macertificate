@@ -45,11 +45,11 @@ export async function pageMetadata({
   const image = new URL("/api/og", origin);
   image.searchParams.set("locale", locale);
   image.searchParams.set("path", path || "/");
-  const fullTitle = `${title} — macertificate.com`;
+  const fullTitle = `${title} — Macertificate`;
   return {
     title: fullTitle,
     description,
-    applicationName: "macertificate.com",
+    applicationName: "Macertificate",
     alternates: {
       canonical,
       languages: alternateUrls(origin, path, current.search),
@@ -61,7 +61,7 @@ export async function pageMetadata({
     },
     openGraph: {
       type: "website",
-      siteName: "macertificate.com",
+      siteName: "Macertificate",
       title: fullTitle,
       description,
       url: canonical,

@@ -68,7 +68,7 @@ export function Footer({ locale }: { locale: Locale }) {
       <div className="flex flex-col items-start justify-between gap-3 md:flex-row md:items-center md:gap-6 [&_p]:text-muted">
         <Link href={localePath(locale, ``)} className={wordmark}>
           <span dir="ltr">
-            macertificate<span className="text-[#c68f4b]">.com</span>
+            Macertificate<span className="text-[#c68f4b]">.com</span>
           </span>
         </Link>
         <p>{copy[locale].trust}</p>
@@ -204,7 +204,7 @@ export function Gallery({
             </div>
             <h1
               className={
-                !category && locale !== "ar"
+                locale !== "ar"
                   ? `${heroFont.className} tracking-[-0.02em]! [text-wrap:balance]`
                   : undefined
               }

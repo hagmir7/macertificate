@@ -41,14 +41,14 @@ export default async function Layout({
               {
                 "@type": "Organization",
                 "@id": `${origin}/#organization`,
-                name: "macertificate.com",
+                name: "Macertificate",
                 url: origin,
                 logo: `${origin}/icon.svg`,
               },
               {
                 "@type": "WebSite",
                 "@id": `${origin}/#website`,
-                name: "macertificate.com",
+                name: "Macertificate",
                 url: origin,
                 inLanguage: ["en", "fr", "ar"],
                 publisher: { "@id": `${origin}/#organization` },

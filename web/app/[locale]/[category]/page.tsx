@@ -84,7 +84,7 @@ export default async function Category({
       <main className={prose}>
         <Breadcrumbs locale={locale} category={category} title={page.title} />
         <div className="mb-6 text-base font-semibold tracking-[0.12em] text-brand-500">
-          macertificate.com
+          Macertificate
         </div>
         <h1>{page.title}</h1>
         <p className="mb-10 leading-relaxed">{page.description}</p>

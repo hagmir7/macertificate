@@ -41,14 +41,14 @@ export default function SiteHeader({ locale }: { locale: Locale }) {
       <div className="relative mx-auto flex h-20 max-w-[1320px] items-center justify-between gap-3 px-5 md:px-8 lg:px-12">
         <Link
           href={localePath(locale)}
-          aria-label="macertificate.com"
+          aria-label="Macertificate"
           className="flex shrink-0 items-center gap-2 text-[18px] font-extrabold tracking-[-0.8px] min-[400px]:text-[21px] lg:text-[23px]"
         >
           <span className="grid size-8 place-items-center rounded-xl bg-brand-500 text-white shadow-sm min-[400px]:size-9">
             <Leaf size={21} />
           </span>
           <span dir="ltr">
-            macertificate<span className="text-[#c68f4b]">.com</span>
+            Macertificate<span className="text-[#c68f4b]">.com</span>
           </span>
         </Link>
         <nav

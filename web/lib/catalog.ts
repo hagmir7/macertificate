@@ -235,7 +235,7 @@ export function defaults(
       "Pour votre engagement, votre créativité et votre contribution précieuse.",
       "تقديرًا لجهودك المتميزة وعطائك وإبداعك المستمر.",
     ][i],
-    issuer: ["The macertificate.com Team", "L’équipe macertificate.com", "فريق macertificate.com"][i],
+    issuer: ["Macertificate", "Mcertificate", "فريق الشهادة"][i],
     date: "2026-12-03",
   };
 }
