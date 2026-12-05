@@ -82,6 +82,11 @@ export API_URL=${API_URL:-${API_ORIGIN%/}/api/v1}
 export NEXT_PUBLIC_API_URL=${NEXT_PUBLIC_API_URL:-${API_ORIGIN%/}/api/v1}
 export NEXT_PUBLIC_SITE_URL=${NEXT_PUBLIC_SITE_URL:-$SITE_URL}
 export NODE_ENV=production NEXT_STANDALONE=true NEXT_DIST_DIR=.next
+NEXT_BUILD_BUNDLER=${NEXT_BUILD_BUNDLER:-webpack}
+case "$NEXT_BUILD_BUNDLER" in
+  webpack|turbopack) ;;
+  *) echo 'NEXT_BUILD_BUNDLER must be webpack or turbopack.' >&2; exit 1 ;;
+esac
 for binary in "$PHP_BINARY" "$COMPOSER_BINARY" node npm curl; do
   command -v "$binary" >/dev/null || { echo "Required command is unavailable: $binary" >&2; exit 1; }
 done
@@ -107,7 +112,8 @@ fi
 
 cd -- "$app_root/web"
 npm ci --include=dev --no-audit --no-fund
-npm run build
+echo "Building the frontend with $NEXT_BUILD_BUNDLER."
+npm run build -- "--$NEXT_BUILD_BUNDLER"
 node "$app_root/scripts/package-standalone.cjs"
 
 cd -- "$app_root/api"

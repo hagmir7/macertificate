@@ -40,7 +40,7 @@ touch vendor/autoload.php
 [[ "${TEST_COMPOSER_FAIL:-0}" != 1 ]] || exit 1
 ''',
             "npm": '''printf 'npm %s\\n' "$*" >> "$DEPLOY_TEST_ROOT/calls"
-if [[ "$*" == 'run build' && "${TEST_BUILD_FAIL:-0}" == 1 ]]; then exit 1; fi
+if [[ "$1" == run && "${2:-}" == build && "${TEST_BUILD_FAIL:-0}" == 1 ]]; then exit 1; fi
 ''',
             "node": '''printf 'node %s\\n' "$*" >> "$DEPLOY_TEST_ROOT/calls"
 if [[ "$1" == --version ]]; then echo "${TEST_NODE_VERSION:-v24.13.1}"; exit 0; fi
@@ -64,7 +64,7 @@ fi
             file.chmod(0o755)
 
     def deploy(self, **overrides):
-        env = {**os.environ, "MACERTIFICATE_DEPLOY_CONFIG": (self.root / "deploy.env").as_posix(), "DEPLOY_TEST_ROOT": self.root.as_posix(), "REAL_PHP": Path(shutil.which("php")).as_posix(), "PHP_BINARY": "php", "COMPOSER_BINARY": "composer", "NODE_ACTIVATE": "", "NODE_BIN": "", "FRONTEND_RESTART_COMMAND": "", "MACERTIFICATE_DEPLOY_LOCK_HELD": "", **overrides}
+        env = {**os.environ, "MACERTIFICATE_DEPLOY_CONFIG": (self.root / "deploy.env").as_posix(), "DEPLOY_TEST_ROOT": self.root.as_posix(), "REAL_PHP": Path(shutil.which("php")).as_posix(), "PHP_BINARY": "php", "COMPOSER_BINARY": "composer", "NODE_ACTIVATE": "", "NODE_BIN": "", "NEXT_BUILD_BUNDLER": "", "FRONTEND_RESTART_COMMAND": "", "MACERTIFICATE_DEPLOY_LOCK_HELD": "", **overrides}
         command = 'fixture_bin=$1; if command -v cygpath >/dev/null; then fixture_bin=$(cygpath -u "$fixture_bin"); fi; export PATH="$fixture_bin:$PATH"; bash scripts/deploy-production.sh'
         return subprocess.run([BASH, "--noprofile", "--norc", "-c", command, "fixture", (self.root / "bin").as_posix()], cwd=self.root, env=env, text=True, capture_output=True)
 
@@ -79,6 +79,7 @@ fi
         self.assertLess(calls.index("npm run build"), calls.index("php artisan migrate"))
         self.assertLess(calls.index("package-standalone.cjs"), calls.index("php artisan migrate"))
         self.assertIn("--include=dev", calls)
+        self.assertIn("npm run build -- --webpack", calls)
         self.assertIn("--no-dev", calls)
         self.assertIn("--optimize-autoloader", calls)
         self.assertIn("https://api.macertificate.com/up", calls)
@@ -170,6 +171,17 @@ fi
         result = self.deploy(NODE_BIN=(self.root / "missing-bin").as_posix())
         self.assertNotEqual(result.returncode, 0)
         self.assertIn("NODE_BIN must contain executable node and npm", result.stderr)
+        self.assertNotIn("composer install", self.calls())
+
+    def test_native_hosts_can_explicitly_select_turbopack(self):
+        result = self.deploy(NEXT_BUILD_BUNDLER="turbopack")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("npm run build -- --turbopack", self.calls())
+
+    def test_invalid_bundler_stops_before_dependency_installation(self):
+        result = self.deploy(NEXT_BUILD_BUNDLER="invalid")
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("NEXT_BUILD_BUNDLER must be", result.stderr)
         self.assertNotIn("composer install", self.calls())
 
 

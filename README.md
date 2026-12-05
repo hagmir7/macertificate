@@ -125,6 +125,8 @@ Deployment installs locked dependencies, builds standalone Next.js output, copie
 
 The frontend launcher restores `API_URL` and `NEXT_PUBLIC_SITE_URL` from packaged runtime defaults; hosting environment values take precedence. Keep the checkout and standalone output private behind the Node application. Public variables are compiled into the browser bundle, so changes to `NEXT_PUBLIC_API_URL` require a rebuild. `NEXT_STANDALONE=true` enables standalone output only for deployment; normal local builds remain unchanged.
 
+Production deployment builds with Webpack by default. This supports Next.js's WebAssembly compiler fallback when a shared host's glibc is too old for the native SWC binary; Turbopack requires native bindings. Keep `NEXT_BUILD_BUNDLER=webpack` for that host. Modern servers with working native bindings may select `NEXT_BUILD_BUNDLER=turbopack` in the deployment settings. Use a current Node.js 24 release for the Webpack/Tailwind build; the oldest Node.js 22 releases can fail when loading Tailwind's ESM dependencies. Local development still uses Turbopack.
+
 Deployment regression checks (Git Bash is supported on Windows; production locking requires Linux `flock`):
 
 ```bash
