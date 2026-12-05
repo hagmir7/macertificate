@@ -19,3 +19,5 @@ test-results/
 artifacts/
 *.tsbuildinfo
 /web/next-env.d.ts
+/web/tmp/
+__pycache__/

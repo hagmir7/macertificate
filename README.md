@@ -86,7 +86,49 @@ Deploy `api` and its sibling `shared` folder outside the public web directory. P
 
 Run `* * * * * /path/to/php /path/to/api/artisan schedule:run >> /dev/null 2>&1` in cPanel cron. mPDF uses `storage/app/mpdf-tmp` and requires no sudo or external binary.
 
-The frontend needs a Node-capable cPanel application or separate Next.js hosting. Build with `npm ci && npm run build` and serve with `npm start`. A PHP-only host cannot run the Next.js server. Static export is not configured because it would disable the dynamic content path; use a Node host for this version.
+The frontend needs a Node-capable cPanel application or separate Next.js hosting. A PHP-only host cannot run the Next.js server. Static export is not configured because it would disable dynamic CMS content.
+
+### Deploy after pulling main
+
+The deployment scripts are adapted from [MaFolder's scripts](https://github.com/hagmir7/mafolder/tree/main/scripts) for this repository's `api`, `web`, and `shared` directories. Run them on the Linux production host. They require Bash, Git, `flock`, curl, Node.js 22+, npm, Composer, and the PHP extensions listed above. The scripts do not connect to a server or fetch source code for you.
+
+1. Clone this repository outside the public web directory, on `main`. Configure `api/.env` and complete the initial Laravel installation described above, including generating the key and seeding the catalog **once on a new database**. Later deployments only run migrations; they preserve the application key and catalog edits.
+2. In cPanel **Setup Node.js App**, set the application root to the checkout's `web` directory, select Node.js 22 or 24 and production mode, select `server.cjs` as the startup file, and attach the frontend domain. Keep the API document root at `api/public` and retain the PDF-cleanup cron above.
+3. Copy and edit the deployment settings on the server:
+
+   ```bash
+   mkdir -p "$HOME/.config/macertificate"
+   cp scripts/deploy.env.example "$HOME/.config/macertificate/deploy.env"
+   chmod 600 "$HOME/.config/macertificate/deploy.env"
+   ```
+
+   Configure the actual site/API URLs, PHP/Composer binaries, and cPanel Node activation path. `NEXT_PUBLIC_API_URL` must include `/api/v1`; `API_ORIGIN` must be the origin without that suffix. Set Laravel's `FRONTEND_URL` to the frontend origin. Settings live outside Git; `MACERTIFICATE_DEPLOY_CONFIG` can select a different file. Non-Passenger hosts can set `FRONTEND_RESTART_COMMAND` to their process-manager restart command.
+
+4. Deploy the current checkout, then optionally install the server-only hook:
+
+   ```bash
+   bash scripts/deploy-pull.sh
+   bash scripts/install-deploy-hook.sh
+   ```
+
+5. For later releases, pull on the production server:
+
+   ```bash
+   git -c pull.rebase=false pull --ff-only origin main
+   ```
+
+The optional post-merge hook invokes deployment after a pull updates `main`. A GitHub push alone does not deploy, and an already-up-to-date pull does not run the hook. The wrapper never fetches, merges, resets, or discards production edits. It prevents overlapping deployments, skips a successfully deployed commit, and records failed attempts without marking them successful. To retry a failure or apply settings changes to the same commit, run `bash scripts/deploy-pull.sh --force`. Existing custom hooks are preserved; chain the deployment wrapper manually if needed.
+
+Deployment installs locked dependencies, builds standalone Next.js output, copies fonts/public/static assets into the monorepo's `web/.next/standalone/web` directory, updates Laravel migrations/caches, requests a Passenger restart, and checks API and frontend HTTP health. Only successful runs update the last-deployed commit. This is an in-place deployment: a failure does not roll back the checkout, database migrations, or build files. Fix the reported error and retry. Back up the production database before schema updates.
+
+The frontend launcher restores `API_URL` and `NEXT_PUBLIC_SITE_URL` from packaged runtime defaults; hosting environment values take precedence. Keep the checkout and standalone output private behind the Node application. Public variables are compiled into the browser bundle, so changes to `NEXT_PUBLIC_API_URL` require a rebuild. `NEXT_STANDALONE=true` enables standalone output only for deployment; normal local builds remain unchanged.
+
+Deployment regression checks (Git Bash is supported on Windows; production locking requires Linux `flock`):
+
+```bash
+python -m unittest discover -s scripts/tests -p 'test_deploy_*.py'
+node --test scripts/tests/standalone.test.cjs
+```
 
 ## Before public launch
 
