@@ -90,6 +90,10 @@ The frontend needs a Node-capable cPanel application or separate Next.js hosting
 
 ### Deploy after pulling main
 
+The temporary testing domains are `https://subc.in` for the frontend and `https://api.subc.in` for Laravel. The public brand remains macertificate.com. The deployment defaults and example settings use these test domains; the temporary frontend emits `noindex` unless explicitly overridden. Canonicals and language alternates still use the full current request URL.
+
+For the test server, update the existing `~/.config/macertificate/deploy.env` URL settings to match `scripts/deploy.env.example`, including `NEXT_PUBLIC_SITE_URL` and `NEXT_PUBLIC_NOINDEX=true`. In the server's existing `api/.env`, set `APP_URL=https://api.subc.in` and `FRONTEND_URL=https://subc.in`, preserving the application key, database settings and other secrets. Update any URL overrides set in the cPanel Node application's environment as well. Existing settings outside Git take precedence over deployment defaults and are not changed by a pull. Rebuild with `bash scripts/deploy-pull.sh --force` after changing settings. When launching on the permanent domains, update all site/API URL values and set `NEXT_PUBLIC_NOINDEX=false`.
+
 The deployment scripts are adapted from [MaFolder's scripts](https://github.com/hagmir7/mafolder/tree/main/scripts) for this repository's `api`, `web`, and `shared` directories. Run them on the Linux production host. They require Bash, Git, `flock`, curl, Node.js 22+, npm, Composer, and the PHP extensions listed above. The scripts do not connect to a server or fetch source code for you.
 
 1. Clone this repository outside the public web directory, on `main`. Configure `api/.env` and complete the initial Laravel installation described above, including generating the key and seeding the catalog **once on a new database**. Later deployments only run migrations; they preserve the application key and catalog edits.

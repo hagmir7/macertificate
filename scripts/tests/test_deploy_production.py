@@ -40,6 +40,7 @@ touch vendor/autoload.php
 [[ "${TEST_COMPOSER_FAIL:-0}" != 1 ]] || exit 1
 ''',
             "npm": '''printf 'npm %s\\n' "$*" >> "$DEPLOY_TEST_ROOT/calls"
+if [[ "$1" == run && "${2:-}" == build ]]; then printf '%s|%s|%s|%s\\n' "$SITE_URL" "$NEXT_PUBLIC_API_URL" "$NEXT_PUBLIC_SITE_URL" "${NEXT_PUBLIC_NOINDEX:-unset}" > "$DEPLOY_TEST_ROOT/build-settings"; fi
 if [[ "$1" == run && "${2:-}" == build && "${TEST_BUILD_FAIL:-0}" == 1 ]]; then exit 1; fi
 ''',
             "node": '''printf 'node %s\\n' "$*" >> "$DEPLOY_TEST_ROOT/calls"
@@ -82,8 +83,8 @@ fi
         self.assertIn("npm run build -- --webpack", calls)
         self.assertIn("--no-dev", calls)
         self.assertIn("--optimize-autoloader", calls)
-        self.assertIn("https://api.macertificate.com/up", calls)
-        self.assertIn("https://api.macertificate.com/api/v1/templates", calls)
+        self.assertIn("https://api.subc.in/up", calls)
+        self.assertIn("https://api.subc.in/api/v1/templates", calls)
         self.assertTrue((self.root / "web/tmp/restart.txt").exists())
         self.assertTrue((self.root / "tmp/restart.txt").exists())
         self.assertNotIn("db:seed", calls)
@@ -185,6 +186,17 @@ fi
         self.assertNotEqual(result.returncode, 0)
         self.assertIn("NEXT_BUILD_BUNDLER must be", result.stderr)
         self.assertNotIn("composer install", self.calls())
+
+    def test_temporary_domain_defaults_use_the_test_api_and_noindex(self):
+        result = self.deploy()
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual((self.root / "build-settings").read_text().strip(), "https://subc.in|https://api.subc.in/api/v1|https://subc.in|true")
+
+    def test_explicit_permanent_domain_configuration_preserves_indexing_choice(self):
+        (self.root / "deploy.env").write_bytes(b'SITE_URL=https://macertificate.com\nAPI_ORIGIN=https://api.macertificate.com\nNEXT_PUBLIC_NOINDEX=false\n')
+        result = self.deploy()
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual((self.root / "build-settings").read_text().strip(), "https://macertificate.com|https://api.macertificate.com/api/v1|https://macertificate.com|false")
 
 
 if __name__ == "__main__":

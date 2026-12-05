@@ -76,11 +76,14 @@ printf 'Using Node.js %s at %s\n' "$(node --version)" "$(command -v node)"
 
 PHP_BINARY=${PHP_BINARY:-php}
 COMPOSER_BINARY=${COMPOSER_BINARY:-composer}
-export SITE_URL=${SITE_URL:-https://macertificate.com}
-export API_ORIGIN=${API_ORIGIN:-https://api.macertificate.com}
+export SITE_URL=${SITE_URL:-https://subc.in}
+export API_ORIGIN=${API_ORIGIN:-https://api.subc.in}
 export API_URL=${API_URL:-${API_ORIGIN%/}/api/v1}
 export NEXT_PUBLIC_API_URL=${NEXT_PUBLIC_API_URL:-${API_ORIGIN%/}/api/v1}
 export NEXT_PUBLIC_SITE_URL=${NEXT_PUBLIC_SITE_URL:-$SITE_URL}
+if [[ "${SITE_URL%/}" == https://subc.in ]]; then
+  export NEXT_PUBLIC_NOINDEX=${NEXT_PUBLIC_NOINDEX:-true}
+fi
 export NODE_ENV=production NEXT_STANDALONE=true NEXT_DIST_DIR=.next
 NEXT_BUILD_BUNDLER=${NEXT_BUILD_BUNDLER:-webpack}
 case "$NEXT_BUILD_BUNDLER" in
