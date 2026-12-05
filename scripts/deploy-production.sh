@@ -126,8 +126,9 @@ cd -- "$app_root"
 if [[ -n "${FRONTEND_RESTART_COMMAND:-}" ]]; then
   bash -lc "$FRONTEND_RESTART_COMMAND"
 else
-  mkdir -p web/tmp
-  touch web/tmp/restart.txt
+  # Support existing repository-root apps as well as apps registered at web.
+  mkdir -p tmp web/tmp
+  touch tmp/restart.txt web/tmp/restart.txt
 fi
 check_url() {
   local attempt

@@ -20,4 +20,5 @@ artifacts/
 *.tsbuildinfo
 /web/next-env.d.ts
 /web/tmp/
+/tmp/
 __pycache__/

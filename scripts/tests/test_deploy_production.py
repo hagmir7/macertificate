@@ -85,6 +85,7 @@ fi
         self.assertIn("https://api.macertificate.com/up", calls)
         self.assertIn("https://api.macertificate.com/api/v1/templates", calls)
         self.assertTrue((self.root / "web/tmp/restart.txt").exists())
+        self.assertTrue((self.root / "tmp/restart.txt").exists())
         self.assertNotIn("db:seed", calls)
         self.assertNotIn("key:generate", calls)
         self.assertIn("successfully", result.stdout)
@@ -97,6 +98,7 @@ fi
                 self.assertNotEqual(result.returncode, 0)
                 self.assertNotIn("php artisan migrate", self.calls())
                 self.assertFalse((self.root / "web/tmp/restart.txt").exists())
+                self.assertFalse((self.root / "tmp/restart.txt").exists())
 
     def test_dependency_cache_reinstalls_for_manifest_lock_changes_or_missing_autoloader(self):
         self.assertEqual(self.deploy().returncode, 0)

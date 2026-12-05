@@ -95,3 +95,31 @@ test("startup restores runtime defaults and respects hosting environment overrid
   );
   assert.equal(JSON.parse(result.stdout).hostname, "127.0.0.1");
 });
+
+test("an existing repository-root application starts the same frontend without relocating files", (t) => {
+  const web = fixture(t);
+  const root = path.dirname(web);
+  fs.copyFileSync(
+    path.resolve(__dirname, "../../server.cjs"),
+    path.join(root, "server.cjs"),
+  );
+  packageStandalone(web, ".next", {
+    API_URL: "https://api.example.test/api/v1",
+  });
+  const env = { ...process.env };
+  delete env.NEXT_DIST_DIR;
+  delete env.API_URL;
+  const result = spawnSync(process.execPath, [path.join(root, "server.cjs")], {
+    cwd: root,
+    env,
+    encoding: "utf8",
+  });
+  assert.equal(result.status, 0, result.stderr);
+  assert.equal(
+    JSON.parse(result.stdout).api,
+    "https://api.example.test/api/v1",
+  );
+  assert.equal(JSON.parse(result.stdout).mode, "production");
+  assert.ok(fs.existsSync(path.join(web, "server.cjs")));
+  assert.ok(fs.existsSync(path.join(web, "public/fonts/test.ttf")));
+});
